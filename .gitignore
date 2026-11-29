@@ -1,0 +1,7 @@
+﻿*.exe
+*.pdb
+token.txt
+registro_bot.txt
+libcurl-4.dll
+ca-bundle.crt
+ca-bundle.trust.crt
