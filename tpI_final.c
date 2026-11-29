@@ -80,7 +80,7 @@ static void codificar_url(const char *origen, char *destino, size_t tam_destino)
   for (size_t i = 0; origen[i] != '\0' && j + 1 < tam_destino; i++) {
     unsigned char c = (unsigned char)origen[i];
     if (isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~') {
-      destino[j++] = (char)c;
+		destino[j++] = (char)c;
     } else if (c == ' ') {
       if (j + 3 >= tam_destino) {
         break;
@@ -124,8 +124,7 @@ static int leer_token_desde_archivo(const char *ruta, char *token, size_t tam_to
   fclose(fp);
 
   size_t len = strlen(token);
-  while (len > 0 && (token[len - 1] == '\n' || token[len - 1] == '\r' ||
-                     token[len - 1] == ' ' || token[len - 1] == '\t')) {
+  while (len > 0 && (token[len - 1] == '\n' || token[len - 1] == '\r' || token[len - 1] == ' ' || token[len - 1] == '\t')) {
     token[len - 1] = '\0';
     len--;
   }
@@ -139,26 +138,19 @@ static int leer_token_desde_archivo(const char *ruta, char *token, size_t tam_to
 }
 
 /* Registra un mensaje enviado o recibido en el archivo de texto */
-static void registrar_mensaje(const char *direccion,
-                              long long fecha_unix,
-                              const char *nombre,
-                              const char *mensaje) {
+static void registrar_mensaje(const char *direccion, long long fecha_unix, const char *nombre, const char *mensaje) {
   FILE *fp = fopen(ARCHIVO_REGISTRO, "a");
   if (fp == NULL) {
     fprintf(stderr, "Advertencia: no se pudo escribir en '%s'.\n", ARCHIVO_REGISTRO);
     return;
   }
 
-  fprintf(fp, "[%s] HoraUnix: %lld | Nombre: %s | Mensaje: %s\n",
-          direccion, fecha_unix, nombre, mensaje);
+  fprintf(fp, "[%s] HoraUnix: %lld | Nombre: %s | Mensaje: %s\n",direccion, fecha_unix, nombre, mensaje);
   fclose(fp);
 }
 
 /* Extrae el valor de un campo de texto del JSON ("campo": "valor" o "campo":"valor") */
-static int extraer_campo_texto(const char *inicio_json,
-                               const char *nombre_campo,
-                               char *salida,
-                               size_t tam_salida) {
+static int extraer_campo_texto(const char *inicio_json, const char *nombre_campo, char *salida, size_t tam_salida) {
   char patron[128];
   snprintf(patron, sizeof(patron), "\"%s\"", nombre_campo);
 
@@ -204,9 +196,7 @@ static int extraer_campo_texto(const char *inicio_json,
 }
 
 /* Extrae el valor entero de un campo numerico ("campo": 12345 o "campo":12345) */
-static int extraer_campo_entero(const char *inicio_json,
-                                const char *nombre_campo,
-                                long long *valor) {
+static int extraer_campo_entero(const char *inicio_json, const char *nombre_campo, long long *valor) {
   char patron[128];
   snprintf(patron, sizeof(patron), "\"%s\"", nombre_campo);
 
@@ -231,18 +221,12 @@ static int extraer_campo_entero(const char *inicio_json,
 }
 
 /* Envia una respuesta por /sendMessage y la registra en el archivo de texto */
-static void enviar_respuesta_telegram(const char *token,
-                                      long long chat_id,
-                                      long long fecha_unix,
-                                      const char *nombre_usuario,
-                                      const char *respuesta) {
+static void enviar_respuesta_telegram(const char *token, long long chat_id, long long fecha_unix, const char *nombre_usuario, const char *respuesta) {
   char texto_codificado[2048];
   codificar_url(respuesta, texto_codificado, sizeof(texto_codificado));
 
   char url[3072];
-  snprintf(url, sizeof(url),
-           "https://api.telegram.org/bot%s/sendMessage?chat_id=%lld&text=%s",
-           token, chat_id, texto_codificado);
+  snprintf(url, sizeof(url), "https://api.telegram.org/bot%s/sendMessage?chat_id=%lld&text=%s", token, chat_id, texto_codificado);
 
   BufferRespuesta resp = {NULL, 0};
   if (peticion_get(url, &resp)) {
@@ -324,13 +308,9 @@ int main(int argc, char *argv[]) {
   while (1) {
     char url[512];
     if (ultimo_update_id >= 0) {
-      snprintf(url, sizeof(url),
-               "https://api.telegram.org/bot%s/getUpdates?offset=%lld",
-               token, ultimo_update_id);
+      snprintf(url, sizeof(url), "https://api.telegram.org/bot%s/getUpdates?offset=%lld", token, ultimo_update_id);
     } else {
-      snprintf(url, sizeof(url),
-               "https://api.telegram.org/bot%s/getUpdates",
-               token);
+      snprintf(url, sizeof(url), "https://api.telegram.org/bot%s/getUpdates", token);
     }
 
     BufferRespuesta resp = {NULL, 0};
